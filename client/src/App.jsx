@@ -4,6 +4,7 @@ import './App.css'
 function App() {
   const [todos, setTodos] = useState([])
   const [title, setTitle] = useState('')
+  const [version, setVersion] = useState('')
 
   // fetch the list from the API
   async function loadTodos() {
@@ -11,18 +12,21 @@ function App() {
     setTodos(await res.json())
   }
 
-  useEffect(() => { loadTodos() }, [])
+  useEffect(() => {
+    loadTodos()
+    fetch('/api/health')
+      .then((res) => res.json())
+      .then((data) => setVersion(data.version))
+  }, [])
 
   async function addTodo(event) {
     event.preventDefault()
     if (!title.trim()) return
-
     await fetch('/api/todos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title })
     })
-    
     setTitle('')
     loadTodos()
   }
@@ -39,9 +43,10 @@ function App() {
 
   return (
     <div className="app">
-      <h1>My To-Do List</h1>
+      <h1>My To-Do List <span className="version">{version}</span></h1>
       <form onSubmit={addTodo}>
         <input
+          type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What needs doing?"
